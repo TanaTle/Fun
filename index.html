@@ -1,0 +1,2746 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>บันทึกรายรับรายจ่ายส่วนบุคคล</title>
+  <style>
+    :root {
+      --bg: #f5f7f3;
+      --surface: #ffffff;
+      --surface-2: #eef5ef;
+      --text: #142018;
+      --muted: #617066;
+      --border: #dce6dd;
+      --income: #148a44;
+      --income-soft: #e7f6ec;
+      --expense: #df5b2f;
+      --expense-soft: #fff0e9;
+      --accent: #0f7041;
+      --accent-2: #1d8b56;
+      --danger: #c93636;
+      --warning: #b7791f;
+      --shadow: 0 16px 40px rgba(25, 42, 30, 0.08);
+      --radius: 8px;
+      --focus: 0 0 0 3px rgba(20, 138, 68, 0.18);
+    }
+
+    body.dark {
+      --bg: #101511;
+      --surface: #171f1a;
+      --surface-2: #202b24;
+      --text: #edf6ef;
+      --muted: #9db0a3;
+      --border: #2c3a31;
+      --income: #48c77a;
+      --income-soft: #173b24;
+      --expense: #ff8b61;
+      --expense-soft: #3d251d;
+      --accent: #56c987;
+      --accent-2: #79d79e;
+      --danger: #ff7575;
+      --warning: #ffc46b;
+      --shadow: 0 16px 40px rgba(0, 0, 0, 0.24);
+      --focus: 0 0 0 3px rgba(86, 201, 135, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      line-height: 1.5;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    .app-shell {
+      width: min(1280px, 100%);
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .eyebrow {
+      margin: 0 0 4px;
+      color: var(--accent);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin-top: 0;
+    }
+
+    h1 {
+      margin-bottom: 0;
+      font-size: clamp(1.55rem, 3vw, 2.3rem);
+      line-height: 1.15;
+    }
+
+    h2 {
+      margin-bottom: 16px;
+      font-size: 1.25rem;
+    }
+
+    h3 {
+      margin-bottom: 10px;
+      font-size: 1rem;
+    }
+
+    .top-actions,
+    .form-actions,
+    .inline-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--text);
+      min-height: 42px;
+      padding: 9px 14px;
+      font-weight: 700;
+      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .btn:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: none;
+      box-shadow: var(--focus);
+      border-color: var(--accent);
+    }
+
+    .btn.primary {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn.primary:hover {
+      background: var(--accent-2);
+    }
+
+    .btn.danger {
+      border-color: var(--danger);
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .btn.soft {
+      background: var(--surface-2);
+    }
+
+    .btn.small {
+      min-height: 34px;
+      padding: 6px 10px;
+      font-size: 0.9rem;
+    }
+
+    .balance-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+      padding: 9px 14px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .balance-pill strong {
+      color: var(--text);
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      padding: 8px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      overflow-x: auto;
+    }
+
+    .nav-tab {
+      flex: 1 0 auto;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      min-height: 40px;
+      padding: 8px 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .nav-tab.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(170px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .metric-card,
+    .panel {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .metric-card {
+      padding: 16px;
+    }
+
+    .metric-card .label {
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .metric-card .value {
+      margin-bottom: 6px;
+      font-size: clamp(1.25rem, 2.4vw, 1.8rem);
+      font-weight: 900;
+      line-height: 1.12;
+      word-break: break-word;
+    }
+
+    .metric-card .hint {
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .income {
+      color: var(--income);
+    }
+
+    .expense {
+      color: var(--expense);
+    }
+
+    .panel {
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .layout-two {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.65fr);
+      gap: 18px;
+    }
+
+    .layout-even {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .period-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .period-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface-2);
+      padding: 12px;
+    }
+
+    .period-card .title {
+      color: var(--muted);
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .period-card .line {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.94rem;
+    }
+
+    .chart-wrap {
+      position: relative;
+      min-height: 280px;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 300px;
+    }
+
+    .empty-state {
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      background: var(--surface-2);
+      padding: 22px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .list-stack {
+      display: grid;
+      gap: 10px;
+    }
+
+    .breakdown-row,
+    .latest-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface-2);
+      padding: 12px;
+    }
+
+    .breakdown-head,
+    .latest-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .bar-track {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+
+    .latest-meta,
+    .muted {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .form-grid,
+    .filters-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .field {
+      display: grid;
+      gap: 6px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      color: var(--muted);
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--text);
+      padding: 10px 12px;
+      min-height: 42px;
+    }
+
+    textarea {
+      min-height: 88px;
+      resize: vertical;
+    }
+
+    .tag-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tag-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 7px 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .tag-check input {
+      width: 16px;
+      min-height: auto;
+      accent-color: var(--accent);
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--muted);
+      padding: 3px 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 0.8rem;
+      font-weight: 900;
+    }
+
+    .status-paid,
+    .status-received {
+      background: var(--income-soft);
+      color: var(--income);
+    }
+
+    .status-unpaid,
+    .status-waiting {
+      background: var(--expense-soft);
+      color: var(--expense);
+    }
+
+    .table-toolbar {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 920px;
+    }
+
+    th,
+    td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    td.amount-cell {
+      text-align: right;
+      white-space: nowrap;
+      font-weight: 900;
+    }
+
+    .actions-cell {
+      white-space: nowrap;
+    }
+
+    .report-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .report-grid table {
+      min-width: 620px;
+    }
+
+    .backup-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .backup-box {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface-2);
+      padding: 16px;
+    }
+
+    .backup-box p {
+      color: var(--muted);
+    }
+
+    .file-input {
+      padding: 8px;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: rgba(0, 0, 0, 0.42);
+      padding: 18px;
+      z-index: 50;
+    }
+
+    .modal-overlay[hidden] {
+      display: none;
+    }
+
+    .modal {
+      width: min(520px, 100%);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--text);
+      padding: 20px;
+      box-shadow: 0 20px 70px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal p {
+      color: var(--muted);
+    }
+
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 60;
+      max-width: min(420px, calc(100vw - 40px));
+      border-radius: var(--radius);
+      background: var(--text);
+      color: var(--surface);
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .toast.error {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .toast.success {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .help-list {
+      margin: 0;
+      padding-left: 20px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 1120px) {
+      .metric-grid {
+        grid-template-columns: repeat(3, minmax(170px, 1fr));
+      }
+
+      .layout-two,
+      .layout-even,
+      .report-grid,
+      .backup-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .form-grid,
+      .filters-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 720px) {
+      .app-shell {
+        padding: 16px;
+      }
+
+      .topbar {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .top-actions {
+        align-items: stretch;
+      }
+
+      .top-actions .btn,
+      .balance-pill {
+        justify-content: center;
+        flex: 1;
+      }
+
+      .nav-tabs {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        overflow: visible;
+      }
+
+      .metric-grid,
+      .period-grid,
+      .form-grid,
+      .filters-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .panel,
+      .metric-card {
+        padding: 14px;
+      }
+
+      canvas {
+        height: 260px;
+      }
+
+      .form-actions .btn,
+      .inline-actions .btn {
+        flex: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Portable Personal Finance</p>
+        <h1>บันทึกรายรับรายจ่ายส่วนบุคคล</h1>
+      </div>
+      <div class="top-actions">
+        <div class="balance-pill">ยอดคงเหลือ <strong id="headerBalance">฿0.00</strong></div>
+        <button class="btn primary" id="quickExportBtn" type="button">Export Excel</button>
+        <button class="btn soft" id="themeToggle" type="button">โหมดมืด</button>
+      </div>
+    </header>
+
+    <nav class="nav-tabs" aria-label="เมนูหลัก">
+      <button class="nav-tab active" type="button" data-view="dashboardView">Dashboard</button>
+      <button class="nav-tab" type="button" data-view="formView">เพิ่มรายการ</button>
+      <button class="nav-tab" type="button" data-view="transactionsView">รายการทั้งหมด</button>
+      <button class="nav-tab" type="button" data-view="reportsView">รายงาน</button>
+      <button class="nav-tab" type="button" data-view="settingsView">ตั้งค่า / Backup</button>
+    </nav>
+
+    <main>
+      <section class="view active" id="dashboardView">
+        <div class="metric-grid">
+          <article class="metric-card">
+            <div class="label">รายรับรวม</div>
+            <div class="value income" id="totalIncome">฿0.00</div>
+            <div class="hint" id="incomeCount">0 รายการ</div>
+          </article>
+          <article class="metric-card">
+            <div class="label">รายจ่ายรวม</div>
+            <div class="value expense" id="totalExpense">฿0.00</div>
+            <div class="hint" id="expenseCount">0 รายการ</div>
+          </article>
+          <article class="metric-card">
+            <div class="label">ยอดคงเหลือ</div>
+            <div class="value" id="netBalance">฿0.00</div>
+            <div class="hint">รายรับลบรายจ่าย</div>
+          </article>
+          <article class="metric-card">
+            <div class="label">หมวดที่จ่ายมากที่สุด</div>
+            <div class="value expense" id="topExpenseCategory">-</div>
+            <div class="hint" id="topExpenseAmount">฿0.00</div>
+          </article>
+          <article class="metric-card">
+            <div class="label">ค่าใช้จ่ายเฉลี่ยต่อวัน</div>
+            <div class="value expense" id="dailyAverage">฿0.00</div>
+            <div class="hint">คำนวณจากช่วงวันที่มีข้อมูล</div>
+          </article>
+        </div>
+
+        <div class="panel">
+          <h2>สรุปรายวัน / รายเดือน / รายปี</h2>
+          <div class="period-grid" id="periodCards"></div>
+        </div>
+
+        <div class="layout-two">
+          <section class="panel">
+            <h2>กราฟรายรับรายจ่ายรายเดือน</h2>
+            <div class="chart-wrap">
+              <canvas id="monthlyChart" aria-label="กราฟรายรับรายจ่ายรายเดือน"></canvas>
+            </div>
+          </section>
+          <section class="panel">
+            <h2>สัดส่วนรายจ่ายตามหมวดหมู่</h2>
+            <div class="chart-wrap">
+              <canvas id="expensePieChart" aria-label="กราฟวงกลมรายจ่ายตามหมวดหมู่"></canvas>
+            </div>
+          </section>
+        </div>
+
+        <div class="layout-even">
+          <section class="panel">
+            <h2>รายจ่ายแยกตามหมวดหมู่</h2>
+            <div class="list-stack" id="expenseBreakdown"></div>
+          </section>
+          <section class="panel">
+            <h2>รายรับแยกตามหมวดหมู่</h2>
+            <div class="list-stack" id="incomeBreakdown"></div>
+          </section>
+        </div>
+
+        <section class="panel">
+          <div class="table-toolbar">
+            <h2>รายการล่าสุด</h2>
+            <button class="btn small soft" type="button" data-jump-view="transactionsView">ดูทั้งหมด</button>
+          </div>
+          <div class="list-stack" id="latestList"></div>
+        </section>
+      </section>
+
+      <section class="view" id="formView">
+        <section class="panel">
+          <div class="table-toolbar">
+            <div>
+              <h2 id="formTitle">เพิ่มรายการใหม่</h2>
+              <p class="muted">ข้อมูลจะถูกเก็บใน LocalStorage ของ Browser เครื่องนี้</p>
+            </div>
+            <button class="btn soft" type="button" id="fillTodayBtn">ใช้วันที่วันนี้</button>
+          </div>
+
+          <form id="transactionForm" novalidate>
+            <input type="hidden" id="editId">
+            <div class="form-grid">
+              <div class="field">
+                <label for="dateInput">วันที่ทำรายการ *</label>
+                <input id="dateInput" type="date" required>
+              </div>
+              <div class="field">
+                <label for="typeInput">ประเภท *</label>
+                <select id="typeInput" required>
+                  <option value="">เลือกประเภท</option>
+                  <option value="income">รายรับ</option>
+                  <option value="expense">รายจ่าย</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="categoryInput">หมวดหมู่ *</label>
+                <input id="categoryInput" list="categoryOptions" placeholder="เช่น อาหาร" required>
+                <datalist id="categoryOptions"></datalist>
+              </div>
+              <div class="field">
+                <label for="amountInput">จำนวนเงิน *</label>
+                <input id="amountInput" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="0.00" required>
+              </div>
+              <div class="field">
+                <label for="paymentInput">ช่องทางการจ่ายเงิน</label>
+                <select id="paymentInput"></select>
+              </div>
+              <div class="field">
+                <label for="partyInput">ผู้รับ/ผู้จ่าย หรือร้านค้า</label>
+                <input id="partyInput" type="text" placeholder="เช่น ร้านอาหาร, บริษัท">
+              </div>
+              <div class="field">
+                <label for="statusInput">สถานะรายการ</label>
+                <select id="statusInput"></select>
+              </div>
+              <div class="field">
+                <label for="descriptionInput">รายละเอียดรายการ</label>
+                <input id="descriptionInput" type="text" placeholder="รายละเอียดสั้น ๆ">
+              </div>
+              <div class="field full">
+                <label>Tag</label>
+                <div class="tag-options" id="tagOptions"></div>
+              </div>
+              <div class="field full">
+                <label for="customTagsInput">Tag เพิ่มเติม</label>
+                <input id="customTagsInput" type="text" placeholder="คั่นหลาย tag ด้วยเครื่องหมาย comma เช่น โปรเจกต์, ภาษี">
+              </div>
+              <div class="field full">
+                <label for="notesInput">หมายเหตุเพิ่มเติม</label>
+                <textarea id="notesInput" placeholder="บันทึกรายละเอียดเพิ่มเติมได้ที่นี่"></textarea>
+              </div>
+            </div>
+
+            <div class="form-actions" style="margin-top: 16px;">
+              <button class="btn primary" type="submit" id="saveBtn">บันทึกรายการ</button>
+              <button class="btn soft" type="button" id="resetFormBtn">ล้างฟอร์ม</button>
+              <button class="btn soft" type="button" data-jump-view="transactionsView">ไปหน้ารายการทั้งหมด</button>
+            </div>
+          </form>
+        </section>
+      </section>
+
+      <section class="view" id="transactionsView">
+        <section class="panel">
+          <div class="table-toolbar">
+            <div>
+              <h2>รายการทั้งหมด</h2>
+              <p class="muted" id="filteredCount">พบ 0 รายการ</p>
+            </div>
+            <div class="inline-actions">
+              <button class="btn primary" type="button" data-jump-view="formView">เพิ่มรายการ</button>
+              <button class="btn soft" type="button" id="exportFromTableBtn">Export Excel</button>
+            </div>
+          </div>
+
+          <div class="filters-grid">
+            <div class="field">
+              <label for="searchInput">ค้นหา</label>
+              <input id="searchInput" type="search" placeholder="ค้นหารายละเอียด, ร้านค้า, tag">
+            </div>
+            <div class="field">
+              <label for="dateFromInput">วันที่เริ่มต้น</label>
+              <input id="dateFromInput" type="date">
+            </div>
+            <div class="field">
+              <label for="dateToInput">วันที่สิ้นสุด</label>
+              <input id="dateToInput" type="date">
+            </div>
+            <div class="field">
+              <label for="filterTypeInput">ประเภท</label>
+              <select id="filterTypeInput">
+                <option value="">ทั้งหมด</option>
+                <option value="income">รายรับ</option>
+                <option value="expense">รายจ่าย</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="filterCategoryInput">หมวดหมู่</label>
+              <select id="filterCategoryInput"></select>
+            </div>
+            <div class="field">
+              <label for="filterPaymentInput">ช่องทางจ่ายเงิน</label>
+              <select id="filterPaymentInput"></select>
+            </div>
+            <div class="field">
+              <label for="filterTagInput">Tag</label>
+              <select id="filterTagInput"></select>
+            </div>
+            <div class="field">
+              <label for="filterStatusInput">สถานะ</label>
+              <select id="filterStatusInput"></select>
+            </div>
+            <div class="field">
+              <label for="sortInput">เรียงข้อมูล</label>
+              <select id="sortInput">
+                <option value="dateDesc">วันที่ใหม่สุด</option>
+                <option value="dateAsc">วันที่เก่าสุด</option>
+                <option value="amountDesc">จำนวนเงินมากสุด</option>
+                <option value="amountAsc">จำนวนเงินน้อยสุด</option>
+                <option value="categoryAsc">หมวดหมู่ A-Z</option>
+              </select>
+            </div>
+            <div class="field" style="align-self: end;">
+              <button class="btn soft" type="button" id="clearFiltersBtn">ล้างตัวกรอง</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>วันที่</th>
+                  <th>ประเภท</th>
+                  <th>หมวดหมู่</th>
+                  <th>รายละเอียด</th>
+                  <th>จำนวนเงิน</th>
+                  <th>ช่องทาง</th>
+                  <th>ผู้รับ/ผู้จ่าย</th>
+                  <th>Tag</th>
+                  <th>สถานะ</th>
+                  <th>จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="transactionsBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section class="view" id="reportsView">
+        <section class="panel">
+          <div class="table-toolbar">
+            <div>
+              <h2>รายงานสรุป</h2>
+              <p class="muted">สรุปรายวัน รายเดือน รายปี และตามหมวดหมู่จากข้อมูลทั้งหมด</p>
+            </div>
+            <button class="btn primary" type="button" id="exportFromReportsBtn">Export Excel</button>
+          </div>
+        </section>
+
+        <div class="report-grid">
+          <section class="panel">
+            <h2>สรุปรายวัน</h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>วันที่</th>
+                    <th>รายรับ</th>
+                    <th>รายจ่าย</th>
+                    <th>คงเหลือ</th>
+                    <th>จำนวนรายการ</th>
+                  </tr>
+                </thead>
+                <tbody id="dailyReportBody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="panel">
+            <h2>สรุปรายเดือน</h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>เดือน</th>
+                    <th>รายรับ</th>
+                    <th>รายจ่าย</th>
+                    <th>คงเหลือ</th>
+                    <th>จำนวนรายการ</th>
+                  </tr>
+                </thead>
+                <tbody id="monthlyReportBody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="panel">
+            <h2>สรุปรายปี</h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ปี</th>
+                    <th>รายรับ</th>
+                    <th>รายจ่าย</th>
+                    <th>คงเหลือ</th>
+                    <th>จำนวนรายการ</th>
+                  </tr>
+                </thead>
+                <tbody id="yearlyReportBody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="panel">
+            <h2>สรุปตามหมวดหมู่</h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ประเภท</th>
+                    <th>หมวดหมู่</th>
+                    <th>รายรับ</th>
+                    <th>รายจ่าย</th>
+                    <th>คงเหลือ</th>
+                    <th>จำนวนรายการ</th>
+                  </tr>
+                </thead>
+                <tbody id="categoryReportBody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section class="view" id="settingsView">
+        <div class="backup-grid">
+          <section class="panel">
+            <h2>Backup / Restore</h2>
+            <div class="backup-box">
+              <h3>Export Backup เป็น JSON</h3>
+              <p>ใช้สำหรับย้ายข้อมูลไป Browser หรือคอมพิวเตอร์เครื่องอื่น</p>
+              <button class="btn primary" type="button" id="backupBtn">Export Backup JSON</button>
+            </div>
+            <div class="backup-box" style="margin-top: 14px;">
+              <h3>Import Backup จาก JSON</h3>
+              <p>หลังเลือกไฟล์ ระบบจะถามว่าต้องการแทนที่ข้อมูลเดิมหรือรวมกับข้อมูลเดิม</p>
+              <input class="file-input" id="restoreInput" type="file" accept="application/json,.json">
+            </div>
+          </section>
+
+          <section class="panel">
+            <h2>ตั้งค่าและการใช้งาน</h2>
+            <div class="backup-box">
+              <h3>ข้อมูลในเครื่อง</h3>
+              <p id="storageInfo">มี 0 รายการ</p>
+              <div class="inline-actions">
+                <button class="btn soft" type="button" id="toggleThemeSettingsBtn">สลับ Light / Dark</button>
+                <button class="btn danger" type="button" id="clearDataBtn">ลบข้อมูลทั้งหมด</button>
+              </div>
+            </div>
+            <div class="backup-box" style="margin-top: 14px;">
+              <h3>วิธีใช้งานแบบ Portable</h3>
+              <ul class="help-list">
+                <li>เปิดไฟล์ <strong>index.html</strong> ด้วย Browser ได้ทันที ไม่ต้องติดตั้ง Server</li>
+                <li>ข้อมูลบันทึกอยู่ใน LocalStorage ของ Browser เครื่องนั้น</li>
+                <li>ก่อนย้ายเครื่องให้กด Export Backup JSON แล้วนำไฟล์ JSON ไป Import ในเครื่องใหม่</li>
+                <li>กด Export Excel เพื่อสร้างไฟล์ .xlsx ที่มี 3 Sheet: รายการทั้งหมด, สรุปรายเดือน, สรุปตามหมวดหมู่</li>
+              </ul>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-overlay" id="deleteModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="deleteTitle">
+      <h2 id="deleteTitle">ยืนยันการลบรายการ</h2>
+      <p>ต้องการลบรายการนี้หรือไม่? เมื่อลบแล้วจะไม่สามารถกู้คืนจากหน้าจอนี้ได้</p>
+      <div class="form-actions">
+        <button class="btn danger" type="button" id="confirmDeleteBtn">ลบรายการ</button>
+        <button class="btn soft" type="button" id="cancelDeleteBtn">ยกเลิก</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="importModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="importTitle">
+      <h2 id="importTitle">Import Backup</h2>
+      <p id="importSummary">พบข้อมูลในไฟล์ Backup</p>
+      <div class="form-actions">
+        <button class="btn primary" type="button" id="replaceImportBtn">แทนที่ข้อมูลเดิม</button>
+        <button class="btn soft" type="button" id="mergeImportBtn">รวมกับข้อมูลเดิม</button>
+        <button class="btn soft" type="button" id="cancelImportBtn">ยกเลิก</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "portableFinance.records.v1";
+      const SETTINGS_KEY = "portableFinance.settings.v1";
+
+      const TYPE_LABELS = {
+        income: "รายรับ",
+        expense: "รายจ่าย"
+      };
+
+      const DEFAULT_CATEGORIES = [
+        "เงินเดือน",
+        "อาหาร",
+        "เดินทาง",
+        "ค่าน้ำมัน",
+        "ค่าเช่า",
+        "ช้อปปิ้ง",
+        "สุขภาพ",
+        "การลงทุน",
+        "ค่าน้ำ",
+        "ค่าไฟ",
+        "อินเทอร์เน็ต",
+        "การศึกษา",
+        "ภาษี",
+        "อื่น ๆ"
+      ];
+
+      const PAYMENT_OPTIONS = [
+        "เงินสด",
+        "โอนเงิน",
+        "บัตรเครดิต",
+        "PromptPay",
+        "e-Wallet",
+        "บัตรเดบิต",
+        "เช็ค",
+        "อื่น ๆ"
+      ];
+
+      const DEFAULT_TAGS = [
+        "จำเป็น",
+        "ไม่จำเป็น",
+        "หนี้",
+        "ผ่อน",
+        "ลงทุน"
+      ];
+
+      const STATUS_OPTIONS = [
+        "จ่ายแล้ว",
+        "ยังไม่จ่าย",
+        "รอรับเงิน",
+        "รับแล้ว"
+      ];
+
+      const moneyFormatter = new Intl.NumberFormat("th-TH", {
+        style: "currency",
+        currency: "THB",
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+
+      const numberFormatter = new Intl.NumberFormat("th-TH", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+
+      let records = [];
+      let pendingDeleteId = null;
+      let pendingImportRecords = [];
+      let toastTimer = null;
+
+      const els = {};
+
+      document.addEventListener("DOMContentLoaded", init);
+      window.addEventListener("resize", debounce(function () {
+        drawDashboardCharts();
+      }, 160));
+
+      function init() {
+        cacheElements();
+        records = loadRecords();
+        applyTheme(loadSettings().theme || "light");
+        populateStaticOptions();
+        bindEvents();
+        setDefaultDate();
+        renderAll();
+      }
+
+      function cacheElements() {
+        [
+          "headerBalance",
+          "quickExportBtn",
+          "themeToggle",
+          "totalIncome",
+          "totalExpense",
+          "netBalance",
+          "incomeCount",
+          "expenseCount",
+          "topExpenseCategory",
+          "topExpenseAmount",
+          "dailyAverage",
+          "periodCards",
+          "expenseBreakdown",
+          "incomeBreakdown",
+          "latestList",
+          "transactionForm",
+          "formTitle",
+          "editId",
+          "dateInput",
+          "typeInput",
+          "categoryInput",
+          "categoryOptions",
+          "amountInput",
+          "paymentInput",
+          "partyInput",
+          "statusInput",
+          "descriptionInput",
+          "tagOptions",
+          "customTagsInput",
+          "notesInput",
+          "saveBtn",
+          "resetFormBtn",
+          "fillTodayBtn",
+          "searchInput",
+          "dateFromInput",
+          "dateToInput",
+          "filterTypeInput",
+          "filterCategoryInput",
+          "filterPaymentInput",
+          "filterTagInput",
+          "filterStatusInput",
+          "sortInput",
+          "clearFiltersBtn",
+          "filteredCount",
+          "transactionsBody",
+          "exportFromTableBtn",
+          "exportFromReportsBtn",
+          "dailyReportBody",
+          "monthlyReportBody",
+          "yearlyReportBody",
+          "categoryReportBody",
+          "backupBtn",
+          "restoreInput",
+          "storageInfo",
+          "toggleThemeSettingsBtn",
+          "clearDataBtn",
+          "deleteModal",
+          "confirmDeleteBtn",
+          "cancelDeleteBtn",
+          "importModal",
+          "importSummary",
+          "replaceImportBtn",
+          "mergeImportBtn",
+          "cancelImportBtn",
+          "toast"
+        ].forEach(function (id) {
+          els[id] = document.getElementById(id);
+        });
+      }
+
+      function bindEvents() {
+        document.querySelectorAll(".nav-tab").forEach(function (button) {
+          button.addEventListener("click", function () {
+            showView(button.dataset.view);
+          });
+        });
+
+        document.querySelectorAll("[data-jump-view]").forEach(function (button) {
+          button.addEventListener("click", function () {
+            showView(button.dataset.jumpView);
+          });
+        });
+
+        els.transactionForm.addEventListener("submit", handleFormSubmit);
+        els.resetFormBtn.addEventListener("click", resetForm);
+        els.fillTodayBtn.addEventListener("click", setDefaultDate);
+        els.transactionsBody.addEventListener("click", handleTransactionAction);
+        els.clearFiltersBtn.addEventListener("click", clearFilters);
+
+        [
+          "searchInput",
+          "dateFromInput",
+          "dateToInput",
+          "filterTypeInput",
+          "filterCategoryInput",
+          "filterPaymentInput",
+          "filterTagInput",
+          "filterStatusInput",
+          "sortInput"
+        ].forEach(function (id) {
+          els[id].addEventListener(id === "searchInput" ? "input" : "change", renderTransactions);
+        });
+
+        [
+          "quickExportBtn",
+          "exportFromTableBtn",
+          "exportFromReportsBtn"
+        ].forEach(function (id) {
+          els[id].addEventListener("click", exportExcel);
+        });
+
+        els.themeToggle.addEventListener("click", toggleTheme);
+        els.toggleThemeSettingsBtn.addEventListener("click", toggleTheme);
+        els.backupBtn.addEventListener("click", exportBackup);
+        els.restoreInput.addEventListener("change", handleImportFile);
+        els.clearDataBtn.addEventListener("click", clearAllData);
+
+        els.confirmDeleteBtn.addEventListener("click", confirmDelete);
+        els.cancelDeleteBtn.addEventListener("click", closeDeleteModal);
+        els.deleteModal.addEventListener("click", function (event) {
+          if (event.target === els.deleteModal) closeDeleteModal();
+        });
+
+        els.replaceImportBtn.addEventListener("click", function () {
+          applyImport("replace");
+        });
+        els.mergeImportBtn.addEventListener("click", function () {
+          applyImport("merge");
+        });
+        els.cancelImportBtn.addEventListener("click", closeImportModal);
+        els.importModal.addEventListener("click", function (event) {
+          if (event.target === els.importModal) closeImportModal();
+        });
+      }
+
+      function populateStaticOptions() {
+        fillSelect(els.paymentInput, PAYMENT_OPTIONS, "", false);
+        fillSelect(els.statusInput, STATUS_OPTIONS, "", false);
+
+        els.tagOptions.innerHTML = DEFAULT_TAGS.map(function (tag) {
+          return (
+            "<label class=\"tag-check\"><input type=\"checkbox\" name=\"tags\" value=\"" +
+            escapeHtml(tag) +
+            "\">" +
+            escapeHtml(tag) +
+            "</label>"
+          );
+        }).join("");
+
+        updateDynamicOptions();
+      }
+
+      function showView(viewId) {
+        document.querySelectorAll(".view").forEach(function (view) {
+          view.classList.toggle("active", view.id === viewId);
+        });
+        document.querySelectorAll(".nav-tab").forEach(function (button) {
+          button.classList.toggle("active", button.dataset.view === viewId);
+        });
+
+        if (viewId === "dashboardView") {
+          drawDashboardCharts();
+        }
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function loadRecords() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed)) return [];
+          return dedupeRecords(parsed.map(normalizeRecord).filter(Boolean));
+        } catch (error) {
+          console.error(error);
+          showToast("อ่านข้อมูลเดิมไม่สำเร็จ", "error");
+          return [];
+        }
+      }
+
+      function saveRecords() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+      }
+
+      function loadSettings() {
+        try {
+          return JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}");
+        } catch (error) {
+          return {};
+        }
+      }
+
+      function saveSettings(settings) {
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+      }
+
+      function normalizeRecord(input) {
+        if (!input || typeof input !== "object") return null;
+        const amount = Number(input.amount);
+        const date = String(input.date || "").slice(0, 10);
+        const type = input.type === "income" || input.type === "expense" ? input.type : "";
+        const category = cleanText(input.category);
+        if (!date || !type || !category || !Number.isFinite(amount) || amount <= 0) return null;
+
+        return {
+          id: cleanText(input.id) || createId(),
+          date: date,
+          type: type,
+          category: category,
+          description: cleanText(input.description),
+          amount: roundMoney(amount),
+          payment: cleanText(input.payment) || "เงินสด",
+          party: cleanText(input.party),
+          notes: cleanText(input.notes),
+          tags: Array.isArray(input.tags)
+            ? unique(input.tags.map(cleanText).filter(Boolean))
+            : parseTagText(input.tags || ""),
+          status: cleanText(input.status) || (type === "income" ? "รับแล้ว" : "จ่ายแล้ว"),
+          createdAt: cleanText(input.createdAt) || new Date().toISOString(),
+          updatedAt: cleanText(input.updatedAt) || new Date().toISOString()
+        };
+      }
+
+      function handleFormSubmit(event) {
+        event.preventDefault();
+        const result = readForm();
+        if (!result.ok) {
+          showToast(result.message, "error");
+          return;
+        }
+
+        const editId = els.editId.value;
+        if (editId) {
+          const index = records.findIndex(function (item) {
+            return item.id === editId;
+          });
+          if (index === -1) {
+            showToast("ไม่พบรายการที่ต้องการแก้ไข", "error");
+            resetForm();
+            return;
+          }
+          records[index] = {
+            ...records[index],
+            ...result.record,
+            id: editId,
+            createdAt: records[index].createdAt,
+            updatedAt: new Date().toISOString()
+          };
+          showToast("แก้ไขรายการสำเร็จ", "success");
+        } else {
+          records.unshift({
+            ...result.record,
+            id: createUniqueId(),
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString()
+          });
+          showToast("บันทึกรายการสำเร็จ", "success");
+        }
+
+        saveRecords();
+        resetForm();
+        renderAll();
+        showView("transactionsView");
+      }
+
+      function readForm() {
+        const date = els.dateInput.value;
+        const type = els.typeInput.value;
+        const category = cleanText(els.categoryInput.value);
+        const amount = Number(els.amountInput.value);
+
+        if (!date) return { ok: false, message: "กรุณาเลือกวันที่ทำรายการ" };
+        if (type !== "income" && type !== "expense") return { ok: false, message: "กรุณาเลือกประเภท รายรับ หรือ รายจ่าย" };
+        if (!category) return { ok: false, message: "กรุณาระบุหมวดหมู่" };
+        if (!Number.isFinite(amount) || amount <= 0) return { ok: false, message: "จำนวนเงินต้องเป็นตัวเลขมากกว่า 0" };
+
+        const checkedTags = Array.from(document.querySelectorAll("input[name='tags']:checked")).map(function (input) {
+          return input.value;
+        });
+        const customTags = parseTagText(els.customTagsInput.value);
+
+        return {
+          ok: true,
+          record: {
+            date: date,
+            type: type,
+            category: category,
+            description: cleanText(els.descriptionInput.value),
+            amount: roundMoney(amount),
+            payment: cleanText(els.paymentInput.value) || "เงินสด",
+            party: cleanText(els.partyInput.value),
+            notes: cleanText(els.notesInput.value),
+            tags: unique(checkedTags.concat(customTags)),
+            status: cleanText(els.statusInput.value) || (type === "income" ? "รับแล้ว" : "จ่ายแล้ว")
+          }
+        };
+      }
+
+      function editRecord(id) {
+        const record = records.find(function (item) {
+          return item.id === id;
+        });
+        if (!record) {
+          showToast("ไม่พบรายการที่ต้องการแก้ไข", "error");
+          return;
+        }
+
+        els.editId.value = record.id;
+        els.dateInput.value = record.date;
+        els.typeInput.value = record.type;
+        els.categoryInput.value = record.category;
+        els.amountInput.value = record.amount;
+        els.paymentInput.value = record.payment;
+        els.partyInput.value = record.party;
+        els.statusInput.value = record.status;
+        els.descriptionInput.value = record.description;
+        els.notesInput.value = record.notes;
+
+        document.querySelectorAll("input[name='tags']").forEach(function (input) {
+          input.checked = record.tags.includes(input.value);
+        });
+        els.customTagsInput.value = record.tags.filter(function (tag) {
+          return !DEFAULT_TAGS.includes(tag);
+        }).join(", ");
+
+        els.formTitle.textContent = "แก้ไขรายการ";
+        els.saveBtn.textContent = "บันทึกการแก้ไข";
+        showView("formView");
+      }
+
+      function resetForm() {
+        els.transactionForm.reset();
+        els.editId.value = "";
+        els.formTitle.textContent = "เพิ่มรายการใหม่";
+        els.saveBtn.textContent = "บันทึกรายการ";
+        fillSelect(els.paymentInput, PAYMENT_OPTIONS, "", false);
+        fillSelect(els.statusInput, STATUS_OPTIONS, "", false);
+        setDefaultDate();
+      }
+
+      function setDefaultDate() {
+        els.dateInput.value = todayISO();
+      }
+
+      function handleTransactionAction(event) {
+        const button = event.target.closest("button[data-action]");
+        if (!button) return;
+        const id = button.dataset.id;
+        if (button.dataset.action === "edit") editRecord(id);
+        if (button.dataset.action === "delete") openDeleteModal(id);
+      }
+
+      function openDeleteModal(id) {
+        pendingDeleteId = id;
+        els.deleteModal.hidden = false;
+        els.confirmDeleteBtn.focus();
+      }
+
+      function closeDeleteModal() {
+        pendingDeleteId = null;
+        els.deleteModal.hidden = true;
+      }
+
+      function confirmDelete() {
+        if (!pendingDeleteId) return;
+        const before = records.length;
+        records = records.filter(function (item) {
+          return item.id !== pendingDeleteId;
+        });
+        saveRecords();
+        closeDeleteModal();
+        renderAll();
+        showToast(before === records.length ? "ไม่พบรายการที่ต้องการลบ" : "ลบรายการสำเร็จ", before === records.length ? "error" : "success");
+      }
+
+      function clearAllData() {
+        if (!records.length) {
+          showToast("ยังไม่มีข้อมูลให้ลบ", "error");
+          return;
+        }
+        if (!window.confirm("ต้องการลบข้อมูลทั้งหมดหรือไม่?")) return;
+        records = [];
+        saveRecords();
+        renderAll();
+        showToast("ลบข้อมูลทั้งหมดแล้ว", "success");
+      }
+
+      function renderAll() {
+        updateDynamicOptions();
+        renderDashboard();
+        renderTransactions();
+        renderReports();
+        renderStorageInfo();
+      }
+
+      function updateDynamicOptions() {
+        const categories = unique(DEFAULT_CATEGORIES.concat(records.map(function (record) {
+          return record.category;
+        }))).filter(Boolean);
+
+        els.categoryOptions.innerHTML = categories.map(function (category) {
+          return "<option value=\"" + escapeHtml(category) + "\"></option>";
+        }).join("");
+
+        preserveSelect(els.filterCategoryInput, categories, "ทั้งหมด");
+        preserveSelect(els.filterPaymentInput, unique(PAYMENT_OPTIONS.concat(records.map(function (record) {
+          return record.payment;
+        }))).filter(Boolean), "ทั้งหมด");
+        preserveSelect(els.filterTagInput, unique(DEFAULT_TAGS.concat(records.flatMap(function (record) {
+          return record.tags;
+        }))).filter(Boolean), "ทั้งหมด");
+        preserveSelect(els.filterStatusInput, unique(STATUS_OPTIONS.concat(records.map(function (record) {
+          return record.status;
+        }))).filter(Boolean), "ทั้งหมด");
+      }
+
+      function renderDashboard() {
+        const summary = summarize(records);
+        els.totalIncome.textContent = formatMoney(summary.income);
+        els.totalExpense.textContent = formatMoney(summary.expense);
+        els.netBalance.textContent = formatMoney(summary.balance);
+        els.netBalance.className = "value " + (summary.balance >= 0 ? "income" : "expense");
+        els.headerBalance.textContent = formatMoney(summary.balance);
+        els.incomeCount.textContent = summary.incomeCount + " รายการ";
+        els.expenseCount.textContent = summary.expenseCount + " รายการ";
+
+        const topExpense = getTopCategory("expense");
+        els.topExpenseCategory.textContent = topExpense ? topExpense.category : "-";
+        els.topExpenseAmount.textContent = topExpense ? formatMoney(topExpense.amount) : formatMoney(0);
+        els.dailyAverage.textContent = formatMoney(getAverageExpensePerDay());
+
+        renderPeriodCards();
+        renderBreakdown("expenseBreakdown", groupByCategory("expense"), "expense");
+        renderBreakdown("incomeBreakdown", groupByCategory("income"), "income");
+        renderLatest();
+        drawDashboardCharts();
+      }
+
+      function renderPeriodCards() {
+        const today = todayISO();
+        const currentMonth = today.slice(0, 7);
+        const currentYear = today.slice(0, 4);
+        const cards = [
+          {
+            title: "วันนี้",
+            data: summarize(records.filter(function (record) {
+              return record.date === today;
+            }))
+          },
+          {
+            title: "เดือนนี้",
+            data: summarize(records.filter(function (record) {
+              return record.date.slice(0, 7) === currentMonth;
+            }))
+          },
+          {
+            title: "ปีนี้",
+            data: summarize(records.filter(function (record) {
+              return record.date.slice(0, 4) === currentYear;
+            }))
+          }
+        ];
+
+        els.periodCards.innerHTML = cards.map(function (card) {
+          return (
+            "<article class=\"period-card\">" +
+            "<div class=\"title\">" + escapeHtml(card.title) + "</div>" +
+            "<div class=\"line\"><span>รายรับ</span><strong class=\"income\">" + formatMoney(card.data.income) + "</strong></div>" +
+            "<div class=\"line\"><span>รายจ่าย</span><strong class=\"expense\">" + formatMoney(card.data.expense) + "</strong></div>" +
+            "<div class=\"line\"><span>คงเหลือ</span><strong>" + formatMoney(card.data.balance) + "</strong></div>" +
+            "</article>"
+          );
+        }).join("");
+      }
+
+      function renderBreakdown(elementId, rows, type) {
+        const element = els[elementId];
+        if (!rows.length) {
+          element.innerHTML = "<div class=\"empty-state\">ยังไม่มีข้อมูล</div>";
+          return;
+        }
+        const max = Math.max.apply(null, rows.map(function (row) {
+          return row.amount;
+        }));
+
+        element.innerHTML = rows.slice(0, 8).map(function (row) {
+          const width = max ? (row.amount / max) * 100 : 0;
+          return (
+            "<div class=\"breakdown-row\">" +
+            "<div class=\"breakdown-head\"><strong>" + escapeHtml(row.category) + "</strong><strong class=\"" + type + "\">" + formatMoney(row.amount) + "</strong></div>" +
+            "<div class=\"bar-track\"><div class=\"bar-fill\" style=\"width:" + width.toFixed(1) + "%; background: var(--" + type + ");\"></div></div>" +
+            "<div class=\"latest-meta\">" + row.count + " รายการ</div>" +
+            "</div>"
+          );
+        }).join("");
+      }
+
+      function renderLatest() {
+        const latest = sortRecords(records, "dateDesc").slice(0, 6);
+        if (!latest.length) {
+          els.latestList.innerHTML = "<div class=\"empty-state\">ยังไม่มีรายการล่าสุด</div>";
+          return;
+        }
+
+        els.latestList.innerHTML = latest.map(function (record) {
+          return (
+            "<article class=\"latest-item\">" +
+            "<div class=\"latest-head\"><strong>" + escapeHtml(record.description || record.category) + "</strong><strong class=\"" + record.type + "\">" + formatMoney(record.amount) + "</strong></div>" +
+            "<div class=\"latest-meta\">" + formatDate(record.date) + " · " + TYPE_LABELS[record.type] + " · " + escapeHtml(record.category) + " · " + escapeHtml(record.payment) + "</div>" +
+            renderTags(record.tags) +
+            "</article>"
+          );
+        }).join("");
+      }
+
+      function renderTransactions() {
+        const filtered = getFilteredRecords();
+        els.filteredCount.textContent = "พบ " + filtered.length + " รายการ จากทั้งหมด " + records.length + " รายการ";
+
+        if (!filtered.length) {
+          els.transactionsBody.innerHTML = (
+            "<tr><td colspan=\"10\"><div class=\"empty-state\">ไม่พบรายการตามเงื่อนไขที่เลือก</div></td></tr>"
+          );
+          return;
+        }
+
+        els.transactionsBody.innerHTML = filtered.map(function (record) {
+          return (
+            "<tr>" +
+            "<td>" + formatDate(record.date) + "</td>" +
+            "<td><strong class=\"" + record.type + "\">" + TYPE_LABELS[record.type] + "</strong></td>" +
+            "<td>" + escapeHtml(record.category) + "</td>" +
+            "<td>" + escapeHtml(record.description || "-") + "<div class=\"muted\">" + escapeHtml(record.notes || "") + "</div></td>" +
+            "<td class=\"amount-cell " + record.type + "\">" + formatMoney(record.amount) + "</td>" +
+            "<td>" + escapeHtml(record.payment || "-") + "</td>" +
+            "<td>" + escapeHtml(record.party || "-") + "</td>" +
+            "<td>" + renderTags(record.tags) + "</td>" +
+            "<td>" + renderStatus(record.status) + "</td>" +
+            "<td class=\"actions-cell\">" +
+            "<button class=\"btn small soft\" type=\"button\" data-action=\"edit\" data-id=\"" + escapeHtml(record.id) + "\">แก้ไข</button> " +
+            "<button class=\"btn small danger\" type=\"button\" data-action=\"delete\" data-id=\"" + escapeHtml(record.id) + "\">ลบ</button>" +
+            "</td>" +
+            "</tr>"
+          );
+        }).join("");
+      }
+
+      function renderReports() {
+        renderPeriodTable(els.dailyReportBody, summarizeByPeriod("day"), "day");
+        renderPeriodTable(els.monthlyReportBody, summarizeByPeriod("month"), "month");
+        renderPeriodTable(els.yearlyReportBody, summarizeByPeriod("year"), "year");
+        renderCategoryReport();
+      }
+
+      function renderPeriodTable(tbody, rows, periodType) {
+        if (!rows.length) {
+          tbody.innerHTML = "<tr><td colspan=\"5\"><div class=\"empty-state\">ยังไม่มีข้อมูล</div></td></tr>";
+          return;
+        }
+
+        tbody.innerHTML = rows.map(function (row) {
+          return (
+            "<tr>" +
+            "<td>" + escapeHtml(formatPeriodKey(row.key, periodType)) + "</td>" +
+            "<td class=\"amount-cell income\">" + formatMoney(row.income) + "</td>" +
+            "<td class=\"amount-cell expense\">" + formatMoney(row.expense) + "</td>" +
+            "<td class=\"amount-cell\">" + formatMoney(row.balance) + "</td>" +
+            "<td>" + row.count + "</td>" +
+            "</tr>"
+          );
+        }).join("");
+      }
+
+      function renderCategoryReport() {
+        const rows = summarizeByCategory();
+        if (!rows.length) {
+          els.categoryReportBody.innerHTML = "<tr><td colspan=\"6\"><div class=\"empty-state\">ยังไม่มีข้อมูล</div></td></tr>";
+          return;
+        }
+
+        els.categoryReportBody.innerHTML = rows.map(function (row) {
+          return (
+            "<tr>" +
+            "<td>" + escapeHtml(row.typeLabel) + "</td>" +
+            "<td>" + escapeHtml(row.category) + "</td>" +
+            "<td class=\"amount-cell income\">" + formatMoney(row.income) + "</td>" +
+            "<td class=\"amount-cell expense\">" + formatMoney(row.expense) + "</td>" +
+            "<td class=\"amount-cell\">" + formatMoney(row.balance) + "</td>" +
+            "<td>" + row.count + "</td>" +
+            "</tr>"
+          );
+        }).join("");
+      }
+
+      function renderStorageInfo() {
+        const summary = summarize(records);
+        els.storageInfo.textContent = "มี " + records.length + " รายการ | รายรับ " + formatMoney(summary.income) + " | รายจ่าย " + formatMoney(summary.expense);
+      }
+
+      function getFilteredRecords() {
+        const query = cleanText(els.searchInput.value).toLowerCase();
+        const from = els.dateFromInput.value;
+        const to = els.dateToInput.value;
+        const type = els.filterTypeInput.value;
+        const category = els.filterCategoryInput.value;
+        const payment = els.filterPaymentInput.value;
+        const tag = els.filterTagInput.value;
+        const status = els.filterStatusInput.value;
+        const sortBy = els.sortInput.value;
+
+        const filtered = records.filter(function (record) {
+          const haystack = [
+            record.date,
+            TYPE_LABELS[record.type],
+            record.category,
+            record.description,
+            record.amount,
+            record.payment,
+            record.party,
+            record.notes,
+            record.tags.join(" "),
+            record.status
+          ].join(" ").toLowerCase();
+
+          if (query && !haystack.includes(query)) return false;
+          if (from && record.date < from) return false;
+          if (to && record.date > to) return false;
+          if (type && record.type !== type) return false;
+          if (category && record.category !== category) return false;
+          if (payment && record.payment !== payment) return false;
+          if (tag && !record.tags.includes(tag)) return false;
+          if (status && record.status !== status) return false;
+          return true;
+        });
+
+        return sortRecords(filtered, sortBy);
+      }
+
+      function clearFilters() {
+        els.searchInput.value = "";
+        els.dateFromInput.value = "";
+        els.dateToInput.value = "";
+        els.filterTypeInput.value = "";
+        els.filterCategoryInput.value = "";
+        els.filterPaymentInput.value = "";
+        els.filterTagInput.value = "";
+        els.filterStatusInput.value = "";
+        els.sortInput.value = "dateDesc";
+        renderTransactions();
+      }
+
+      function summarize(items) {
+        return items.reduce(function (acc, record) {
+          if (record.type === "income") {
+            acc.income += record.amount;
+            acc.incomeCount += 1;
+          } else {
+            acc.expense += record.amount;
+            acc.expenseCount += 1;
+          }
+          acc.balance = acc.income - acc.expense;
+          return acc;
+        }, { income: 0, expense: 0, balance: 0, incomeCount: 0, expenseCount: 0 });
+      }
+
+      function groupByCategory(type) {
+        const map = new Map();
+        records.filter(function (record) {
+          return record.type === type;
+        }).forEach(function (record) {
+          const current = map.get(record.category) || { category: record.category, amount: 0, count: 0 };
+          current.amount += record.amount;
+          current.count += 1;
+          map.set(record.category, current);
+        });
+
+        return Array.from(map.values()).sort(function (a, b) {
+          return b.amount - a.amount;
+        });
+      }
+
+      function getTopCategory(type) {
+        return groupByCategory(type)[0] || null;
+      }
+
+      function getAverageExpensePerDay() {
+        const expenses = records.filter(function (record) {
+          return record.type === "expense";
+        });
+        if (!expenses.length) return 0;
+        const sortedDates = expenses.map(function (record) {
+          return record.date;
+        }).sort();
+        const first = parseLocalDate(sortedDates[0]);
+        const last = parseLocalDate(sortedDates[sortedDates.length - 1]);
+        const days = Math.max(1, Math.round((last - first) / 86400000) + 1);
+        const total = expenses.reduce(function (sum, record) {
+          return sum + record.amount;
+        }, 0);
+        return total / days;
+      }
+
+      function summarizeByPeriod(type) {
+        const map = new Map();
+        records.forEach(function (record) {
+          const key = getPeriodKey(record.date, type);
+          const current = map.get(key) || { key: key, income: 0, expense: 0, balance: 0, count: 0 };
+          if (record.type === "income") current.income += record.amount;
+          if (record.type === "expense") current.expense += record.amount;
+          current.balance = current.income - current.expense;
+          current.count += 1;
+          map.set(key, current);
+        });
+
+        return Array.from(map.values()).sort(function (a, b) {
+          return b.key.localeCompare(a.key);
+        });
+      }
+
+      function summarizeByCategory() {
+        const map = new Map();
+        records.forEach(function (record) {
+          const key = record.type + "|" + record.category;
+          const current = map.get(key) || {
+            type: record.type,
+            typeLabel: TYPE_LABELS[record.type],
+            category: record.category,
+            income: 0,
+            expense: 0,
+            balance: 0,
+            count: 0
+          };
+          if (record.type === "income") current.income += record.amount;
+          if (record.type === "expense") current.expense += record.amount;
+          current.balance = current.income - current.expense;
+          current.count += 1;
+          map.set(key, current);
+        });
+
+        return Array.from(map.values()).sort(function (a, b) {
+          if (a.type !== b.type) return a.type === "expense" ? -1 : 1;
+          return Math.abs(b.balance) - Math.abs(a.balance);
+        });
+      }
+
+      function getMonthlyChartRows() {
+        const anchor = records.length
+          ? records.map(function (record) { return record.date.slice(0, 7); }).sort().slice(-1)[0]
+          : todayISO().slice(0, 7);
+        const startDate = new Date(Number(anchor.slice(0, 4)), Number(anchor.slice(5, 7)) - 1, 1);
+        startDate.setMonth(startDate.getMonth() - 11);
+
+        const rows = [];
+        for (let i = 0; i < 12; i += 1) {
+          const current = new Date(startDate.getFullYear(), startDate.getMonth() + i, 1);
+          const key = current.getFullYear() + "-" + pad(current.getMonth() + 1);
+          rows.push({ key: key, income: 0, expense: 0 });
+        }
+
+        records.forEach(function (record) {
+          const key = record.date.slice(0, 7);
+          const row = rows.find(function (item) {
+            return item.key === key;
+          });
+          if (!row) return;
+          if (record.type === "income") row.income += record.amount;
+          if (record.type === "expense") row.expense += record.amount;
+        });
+
+        return rows;
+      }
+
+      function sortRecords(items, sortBy) {
+        return items.slice().sort(function (a, b) {
+          if (sortBy === "dateAsc") return compareDate(a, b);
+          if (sortBy === "amountDesc") return b.amount - a.amount || compareDateDesc(a, b);
+          if (sortBy === "amountAsc") return a.amount - b.amount || compareDateDesc(a, b);
+          if (sortBy === "categoryAsc") return a.category.localeCompare(b.category, "th") || compareDateDesc(a, b);
+          return compareDateDesc(a, b);
+        });
+      }
+
+      function compareDate(a, b) {
+        return a.date.localeCompare(b.date) || a.createdAt.localeCompare(b.createdAt);
+      }
+
+      function compareDateDesc(a, b) {
+        return b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt);
+      }
+
+      function drawDashboardCharts() {
+        const dashboardActive = document.getElementById("dashboardView").classList.contains("active");
+        if (!dashboardActive) return;
+        drawMonthlyChart(document.getElementById("monthlyChart"), getMonthlyChartRows());
+        drawPieChart(document.getElementById("expensePieChart"), groupByCategory("expense"));
+      }
+
+      function drawMonthlyChart(canvas, rows) {
+        if (!canvas) return;
+        const context = prepareCanvas(canvas);
+        const width = canvas.clientWidth;
+        const height = canvas.clientHeight;
+        const colors = getComputedStyle(document.body);
+        const textColor = colors.getPropertyValue("--muted").trim();
+        const borderColor = colors.getPropertyValue("--border").trim();
+        const incomeColor = colors.getPropertyValue("--income").trim();
+        const expenseColor = colors.getPropertyValue("--expense").trim();
+        context.clearRect(0, 0, width, height);
+
+        if (!records.length) {
+          drawEmptyCanvas(context, width, height, "ยังไม่มีข้อมูลสำหรับแสดงกราฟ");
+          return;
+        }
+
+        const padding = { top: 24, right: 18, bottom: 46, left: 58 };
+        const plotWidth = width - padding.left - padding.right;
+        const plotHeight = height - padding.top - padding.bottom;
+        const maxValue = Math.max(1, ...rows.flatMap(function (row) {
+          return [row.income, row.expense];
+        }));
+
+        context.strokeStyle = borderColor;
+        context.lineWidth = 1;
+        context.fillStyle = textColor;
+        context.font = "12px Segoe UI, sans-serif";
+        context.textAlign = "right";
+
+        for (let i = 0; i <= 4; i += 1) {
+          const y = padding.top + (plotHeight / 4) * i;
+          const value = maxValue - (maxValue / 4) * i;
+          context.beginPath();
+          context.moveTo(padding.left, y);
+          context.lineTo(width - padding.right, y);
+          context.stroke();
+          context.fillText(shortMoney(value), padding.left - 8, y + 4);
+        }
+
+        const groupWidth = plotWidth / rows.length;
+        const barWidth = Math.max(7, Math.min(20, groupWidth * 0.28));
+
+        rows.forEach(function (row, index) {
+          const center = padding.left + groupWidth * index + groupWidth / 2;
+          const incomeHeight = (row.income / maxValue) * plotHeight;
+          const expenseHeight = (row.expense / maxValue) * plotHeight;
+          const baseY = padding.top + plotHeight;
+
+          context.fillStyle = incomeColor;
+          context.fillRect(center - barWidth - 2, baseY - incomeHeight, barWidth, incomeHeight);
+          context.fillStyle = expenseColor;
+          context.fillRect(center + 2, baseY - expenseHeight, barWidth, expenseHeight);
+
+          context.fillStyle = textColor;
+          context.textAlign = "center";
+          context.fillText(row.key.slice(5, 7) + "/" + row.key.slice(2, 4), center, height - 18);
+        });
+
+        context.textAlign = "left";
+        context.fillStyle = incomeColor;
+        context.fillRect(padding.left, 8, 12, 12);
+        context.fillStyle = textColor;
+        context.fillText("รายรับ", padding.left + 18, 18);
+        context.fillStyle = expenseColor;
+        context.fillRect(padding.left + 90, 8, 12, 12);
+        context.fillStyle = textColor;
+        context.fillText("รายจ่าย", padding.left + 108, 18);
+      }
+
+      function drawPieChart(canvas, rows) {
+        if (!canvas) return;
+        const context = prepareCanvas(canvas);
+        const width = canvas.clientWidth;
+        const height = canvas.clientHeight;
+        const colors = getComputedStyle(document.body);
+        const textColor = colors.getPropertyValue("--muted").trim();
+        context.clearRect(0, 0, width, height);
+
+        const total = rows.reduce(function (sum, row) {
+          return sum + row.amount;
+        }, 0);
+        if (!total) {
+          drawEmptyCanvas(context, width, height, "ยังไม่มีรายจ่ายสำหรับกราฟวงกลม");
+          return;
+        }
+
+        const palette = ["#df5b2f", "#f39c3d", "#d64545", "#b7791f", "#148a44", "#377d5b", "#6b9b7b", "#9f755e"];
+        const radius = Math.min(width * 0.28, height * 0.36, 108);
+        const centerX = Math.max(radius + 22, width * 0.32);
+        const centerY = height * 0.48;
+        let start = -Math.PI / 2;
+
+        rows.slice(0, 8).forEach(function (row, index) {
+          const slice = (row.amount / total) * Math.PI * 2;
+          context.beginPath();
+          context.moveTo(centerX, centerY);
+          context.arc(centerX, centerY, radius, start, start + slice);
+          context.closePath();
+          context.fillStyle = palette[index % palette.length];
+          context.fill();
+          start += slice;
+        });
+
+        context.fillStyle = textColor;
+        context.font = "12px Segoe UI, sans-serif";
+        context.textAlign = "left";
+        const legendX = Math.min(width - 190, centerX + radius + 26);
+        let legendY = Math.max(28, centerY - radius);
+        rows.slice(0, 8).forEach(function (row, index) {
+          const percent = total ? (row.amount / total) * 100 : 0;
+          context.fillStyle = palette[index % palette.length];
+          context.fillRect(legendX, legendY - 10, 12, 12);
+          context.fillStyle = textColor;
+          context.fillText(row.category + " " + percent.toFixed(1) + "%", legendX + 18, legendY);
+          legendY += 22;
+        });
+      }
+
+      function prepareCanvas(canvas) {
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.getBoundingClientRect();
+        const width = Math.max(320, Math.round(rect.width));
+        const height = Math.max(240, Math.round(rect.height));
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        canvas.style.width = width + "px";
+        canvas.style.height = height + "px";
+        const context = canvas.getContext("2d");
+        context.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return context;
+      }
+
+      function drawEmptyCanvas(context, width, height, message) {
+        const colors = getComputedStyle(document.body);
+        context.fillStyle = colors.getPropertyValue("--muted").trim();
+        context.font = "14px Segoe UI, sans-serif";
+        context.textAlign = "center";
+        context.fillText(message, width / 2, height / 2);
+      }
+
+      function exportBackup() {
+        const payload = {
+          app: "portable-personal-finance",
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          records: records
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+        downloadBlob(blob, "finance-backup-" + todayISO() + ".json");
+        showToast("Export Backup JSON สำเร็จ", "success");
+      }
+
+      function handleImportFile(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function () {
+          try {
+            const parsed = JSON.parse(String(reader.result || ""));
+            const imported = Array.isArray(parsed) ? parsed : parsed.records;
+            if (!Array.isArray(imported)) throw new Error("Invalid backup format");
+            pendingImportRecords = dedupeRecords(imported.map(normalizeRecord).filter(Boolean));
+            if (!pendingImportRecords.length) throw new Error("No valid records");
+
+            const currentIds = new Set(records.map(function (record) {
+              return record.id;
+            }));
+            const duplicates = pendingImportRecords.filter(function (record) {
+              return currentIds.has(record.id);
+            }).length;
+
+            els.importSummary.textContent = "พบ " + pendingImportRecords.length + " รายการในไฟล์ Backup และมี ID ซ้ำกับข้อมูลเดิม " + duplicates + " รายการ";
+            els.importModal.hidden = false;
+            els.replaceImportBtn.focus();
+          } catch (error) {
+            console.error(error);
+            showToast("Import ไม่สำเร็จ ไฟล์ JSON ไม่ถูกต้องหรือไม่มีรายการที่ใช้ได้", "error");
+          } finally {
+            els.restoreInput.value = "";
+          }
+        };
+        reader.onerror = function () {
+          showToast("อ่านไฟล์ Backup ไม่สำเร็จ", "error");
+          els.restoreInput.value = "";
+        };
+        reader.readAsText(file);
+      }
+
+      function applyImport(mode) {
+        if (!pendingImportRecords.length) {
+          closeImportModal();
+          return;
+        }
+
+        if (mode === "replace") {
+          records = pendingImportRecords.slice();
+          showToast("แทนที่ข้อมูลเดิมด้วย Backup สำเร็จ", "success");
+        } else {
+          const existingIds = new Set(records.map(function (record) {
+            return record.id;
+          }));
+          let added = 0;
+          pendingImportRecords.forEach(function (record) {
+            if (existingIds.has(record.id)) return;
+            records.push(record);
+            existingIds.add(record.id);
+            added += 1;
+          });
+          showToast("รวมข้อมูลสำเร็จ เพิ่มใหม่ " + added + " รายการ และข้าม ID ซ้ำ", "success");
+        }
+
+        saveRecords();
+        closeImportModal();
+        renderAll();
+      }
+
+      function closeImportModal() {
+        pendingImportRecords = [];
+        els.importModal.hidden = true;
+      }
+
+      function exportExcel() {
+        try {
+          const workbook = buildWorkbookData();
+          const blob = createXlsxBlob(workbook);
+          downloadBlob(blob, "expense-income-report-" + todayISO() + ".xlsx");
+          showToast("Export Excel สำเร็จ", "success");
+        } catch (error) {
+          console.error(error);
+          showToast("Export Excel ไม่สำเร็จ", "error");
+        }
+      }
+
+      function buildWorkbookData() {
+        const sorted = sortRecords(records, "dateAsc");
+        const summary = summarize(records);
+
+        const transactionSheet = [
+          ["วันที่", "ประเภท", "หมวดหมู่", "รายละเอียด", "จำนวนเงิน", "ช่องทางจ่ายเงิน", "ผู้รับ/ผู้จ่าย", "Tag", "สถานะ", "หมายเหตุ"]
+        ];
+
+        sorted.forEach(function (record) {
+          transactionSheet.push([
+            record.date,
+            TYPE_LABELS[record.type],
+            record.category,
+            record.description,
+            record.amount,
+            record.payment,
+            record.party,
+            record.tags.join(", "),
+            record.status,
+            record.notes
+          ]);
+        });
+
+        transactionSheet.push([]);
+        transactionSheet.push(["", "", "", "รายรับรวม", summary.income, "", "", "", "", ""]);
+        transactionSheet.push(["", "", "", "รายจ่ายรวม", summary.expense, "", "", "", "", ""]);
+        transactionSheet.push(["", "", "", "ยอดคงเหลือ", summary.balance, "", "", "", "", ""]);
+
+        const monthlySheet = [["เดือน", "รายรับ", "รายจ่าย", "ยอดคงเหลือ", "จำนวนรายการ"]];
+        summarizeByPeriod("month").slice().reverse().forEach(function (row) {
+          monthlySheet.push([formatPeriodKey(row.key, "month"), row.income, row.expense, row.balance, row.count]);
+        });
+        monthlySheet.push([]);
+        monthlySheet.push(["รวม", summary.income, summary.expense, summary.balance, records.length]);
+
+        const categorySheet = [["ประเภท", "หมวดหมู่", "รายรับ", "รายจ่าย", "ยอดสุทธิ", "จำนวนรายการ"]];
+        summarizeByCategory().forEach(function (row) {
+          categorySheet.push([row.typeLabel, row.category, row.income, row.expense, row.balance, row.count]);
+        });
+        categorySheet.push([]);
+        categorySheet.push(["รวม", "", summary.income, summary.expense, summary.balance, records.length]);
+
+        return [
+          { name: "รายการทั้งหมด", rows: transactionSheet, moneyColumns: new Set([4]) },
+          { name: "สรุปรายเดือน", rows: monthlySheet, moneyColumns: new Set([1, 2, 3]) },
+          { name: "สรุปตามหมวดหมู่", rows: categorySheet, moneyColumns: new Set([2, 3, 4]) }
+        ];
+      }
+
+      function createXlsxBlob(sheets) {
+        const files = {};
+        files["[Content_Types].xml"] = buildContentTypes(sheets.length);
+        files["_rels/.rels"] = buildRootRels();
+        files["xl/workbook.xml"] = buildWorkbookXml(sheets);
+        files["xl/_rels/workbook.xml.rels"] = buildWorkbookRels(sheets.length);
+        files["xl/styles.xml"] = buildStylesXml();
+
+        sheets.forEach(function (sheet, index) {
+          files["xl/worksheets/sheet" + (index + 1) + ".xml"] = buildWorksheetXml(sheet.rows, sheet.moneyColumns);
+        });
+
+        return new Blob([zipFiles(files)], {
+          type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        });
+      }
+
+      function buildContentTypes(count) {
+        let sheetOverrides = "";
+        for (let i = 1; i <= count; i += 1) {
+          sheetOverrides += "<Override PartName=\"/xl/worksheets/sheet" + i + ".xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\"/>";
+        }
+        return "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>" +
+          "<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\">" +
+          "<Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/>" +
+          "<Default Extension=\"xml\" ContentType=\"application/xml\"/>" +
+          "<Override PartName=\"/xl/workbook.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml\"/>" +
+          "<Override PartName=\"/xl/styles.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml\"/>" +
+          sheetOverrides +
+          "</Types>";
+      }
+
+      function buildRootRels() {
+        return "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>" +
+          "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">" +
+          "<Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument\" Target=\"xl/workbook.xml\"/>" +
+          "</Relationships>";
+      }
+
+      function buildWorkbookXml(sheets) {
+        return "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>" +
+          "<workbook xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\">" +
+          "<sheets>" +
+          sheets.map(function (sheet, index) {
+            return "<sheet name=\"" + escapeXml(sheet.name) + "\" sheetId=\"" + (index + 1) + "\" r:id=\"rId" + (index + 1) + "\"/>";
+          }).join("") +
+          "</sheets></workbook>";
+      }
+
+      function buildWorkbookRels(count) {
+        let rels = "";
+        for (let i = 1; i <= count; i += 1) {
+          rels += "<Relationship Id=\"rId" + i + "\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet\" Target=\"worksheets/sheet" + i + ".xml\"/>";
+        }
+        rels += "<Relationship Id=\"rId" + (count + 1) + "\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles\" Target=\"styles.xml\"/>";
+        return "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>" +
+          "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">" +
+          rels +
+          "</Relationships>";
+      }
+
+      function buildStylesXml() {
+        return "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>" +
+          "<styleSheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\">" +
+          "<numFmts count=\"1\"><numFmt numFmtId=\"164\" formatCode=\"#,##0.00\"/></numFmts>" +
+          "<fonts count=\"2\">" +
+          "<font><sz val=\"11\"/><color rgb=\"FF142018\"/><name val=\"Segoe UI\"/></font>" +
+          "<font><b/><sz val=\"11\"/><color rgb=\"FFFFFFFF\"/><name val=\"Segoe UI\"/></font>" +
+          "</fonts>" +
+          "<fills count=\"4\">" +
+          "<fill><patternFill patternType=\"none\"/></fill>" +
+          "<fill><patternFill patternType=\"gray125\"/></fill>" +
+          "<fill><patternFill patternType=\"solid\"><fgColor rgb=\"FF0F7041\"/><bgColor indexed=\"64\"/></patternFill></fill>" +
+          "<fill><patternFill patternType=\"solid\"><fgColor rgb=\"FFEAF6EF\"/><bgColor indexed=\"64\"/></patternFill></fill>" +
+          "</fills>" +
+          "<borders count=\"2\">" +
+          "<border><left/><right/><top/><bottom/><diagonal/></border>" +
+          "<border><left style=\"thin\"><color rgb=\"FFDCE6DD\"/></left><right style=\"thin\"><color rgb=\"FFDCE6DD\"/></right><top style=\"thin\"><color rgb=\"FFDCE6DD\"/></top><bottom style=\"thin\"><color rgb=\"FFDCE6DD\"/></bottom><diagonal/></border>" +
+          "</borders>" +
+          "<cellStyleXfs count=\"1\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\"/></cellStyleXfs>" +
+          "<cellXfs count=\"5\">" +
+          "<xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"1\" xfId=\"0\"/>" +
+          "<xf numFmtId=\"0\" fontId=\"1\" fillId=\"2\" borderId=\"1\" xfId=\"0\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\" vertical=\"center\"/></xf>" +
+          "<xf numFmtId=\"164\" fontId=\"0\" fillId=\"0\" borderId=\"1\" xfId=\"0\" applyNumberFormat=\"1\" applyBorder=\"1\"/>" +
+          "<xf numFmtId=\"0\" fontId=\"0\" fillId=\"3\" borderId=\"1\" xfId=\"0\" applyFill=\"1\" applyBorder=\"1\"/>" +
+          "<xf numFmtId=\"164\" fontId=\"0\" fillId=\"3\" borderId=\"1\" xfId=\"0\" applyNumberFormat=\"1\" applyFill=\"1\" applyBorder=\"1\"/>" +
+          "</cellXfs>" +
+          "<cellStyles count=\"1\"><cellStyle name=\"Normal\" xfId=\"0\" builtinId=\"0\"/></cellStyles>" +
+          "</styleSheet>";
+      }
+
+      function buildWorksheetXml(rows, moneyColumns) {
+        const maxColumns = rows.reduce(function (max, row) {
+          return Math.max(max, row.length);
+        }, 1);
+        const dimension = "A1:" + columnName(maxColumns - 1) + Math.max(1, rows.length);
+        const cols = buildColumnWidths(maxColumns);
+        const sheetData = rows.map(function (row, rowIndex) {
+          const excelRow = rowIndex + 1;
+          const isHeader = rowIndex === 0;
+          const isTotal = rowIndex > 0 && (
+            cleanText(row[0]) === "รวม" ||
+            cleanText(row[3]) === "รายรับรวม" ||
+            cleanText(row[3]) === "รายจ่ายรวม" ||
+            cleanText(row[3]) === "ยอดคงเหลือ"
+          );
+          const cells = row.map(function (value, colIndex) {
+            if (value === undefined || value === null || value === "") return "";
+            const ref = columnName(colIndex) + excelRow;
+            const isNumber = typeof value === "number" && Number.isFinite(value);
+            const style = isHeader ? 1 : (isTotal ? (isNumber && moneyColumns.has(colIndex) ? 4 : 3) : (isNumber && moneyColumns.has(colIndex) ? 2 : 0));
+            if (isNumber) {
+              return "<c r=\"" + ref + "\" s=\"" + style + "\"><v>" + value + "</v></c>";
+            }
+            return "<c r=\"" + ref + "\" t=\"inlineStr\" s=\"" + style + "\"><is><t>" + escapeXml(String(value)) + "</t></is></c>";
+          }).join("");
+          return "<row r=\"" + excelRow + "\">" + cells + "</row>";
+        }).join("");
+
+        return "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>" +
+          "<worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\">" +
+          "<dimension ref=\"" + dimension + "\"/>" +
+          cols +
+          "<sheetData>" + sheetData + "</sheetData>" +
+          "<pageMargins left=\"0.7\" right=\"0.7\" top=\"0.75\" bottom=\"0.75\" header=\"0.3\" footer=\"0.3\"/>" +
+          "</worksheet>";
+      }
+
+      function buildColumnWidths(maxColumns) {
+        const widths = [14, 12, 18, 28, 14, 18, 20, 22, 16, 28];
+        let xml = "<cols>";
+        for (let i = 0; i < maxColumns; i += 1) {
+          xml += "<col min=\"" + (i + 1) + "\" max=\"" + (i + 1) + "\" width=\"" + (widths[i] || 16) + "\" customWidth=\"1\"/>";
+        }
+        return xml + "</cols>";
+      }
+
+      function zipFiles(fileMap) {
+        const encoder = new TextEncoder();
+        const fileNames = Object.keys(fileMap);
+        const localParts = [];
+        const centralParts = [];
+        let offset = 0;
+        const now = new Date();
+        const dos = getDosDateTime(now);
+
+        fileNames.forEach(function (name) {
+          const nameBytes = encoder.encode(name);
+          const data = encoder.encode(fileMap[name]);
+          const crc = crc32(data);
+          const localHeader = concatBytes(
+            u32(0x04034b50),
+            u16(20),
+            u16(0x0800),
+            u16(0),
+            u16(dos.time),
+            u16(dos.date),
+            u32(crc),
+            u32(data.length),
+            u32(data.length),
+            u16(nameBytes.length),
+            u16(0),
+            nameBytes
+          );
+          localParts.push(localHeader, data);
+
+          const centralHeader = concatBytes(
+            u32(0x02014b50),
+            u16(20),
+            u16(20),
+            u16(0x0800),
+            u16(0),
+            u16(dos.time),
+            u16(dos.date),
+            u32(crc),
+            u32(data.length),
+            u32(data.length),
+            u16(nameBytes.length),
+            u16(0),
+            u16(0),
+            u16(0),
+            u16(0),
+            u32(0),
+            u32(offset),
+            nameBytes
+          );
+          centralParts.push(centralHeader);
+          offset += localHeader.length + data.length;
+        });
+
+        const centralSize = centralParts.reduce(function (sum, part) {
+          return sum + part.length;
+        }, 0);
+        const end = concatBytes(
+          u32(0x06054b50),
+          u16(0),
+          u16(0),
+          u16(fileNames.length),
+          u16(fileNames.length),
+          u32(centralSize),
+          u32(offset),
+          u16(0)
+        );
+
+        return concatBytes.apply(null, localParts.concat(centralParts, [end]));
+      }
+
+      function crc32(bytes) {
+        if (!crc32.table) {
+          crc32.table = Array.from({ length: 256 }, function (_, index) {
+            let c = index;
+            for (let k = 0; k < 8; k += 1) {
+              c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+            }
+            return c >>> 0;
+          });
+        }
+
+        let crc = 0xffffffff;
+        for (let i = 0; i < bytes.length; i += 1) {
+          crc = crc32.table[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
+        }
+        return (crc ^ 0xffffffff) >>> 0;
+      }
+
+      function u16(value) {
+        const bytes = new Uint8Array(2);
+        bytes[0] = value & 0xff;
+        bytes[1] = (value >>> 8) & 0xff;
+        return bytes;
+      }
+
+      function u32(value) {
+        const bytes = new Uint8Array(4);
+        bytes[0] = value & 0xff;
+        bytes[1] = (value >>> 8) & 0xff;
+        bytes[2] = (value >>> 16) & 0xff;
+        bytes[3] = (value >>> 24) & 0xff;
+        return bytes;
+      }
+
+      function concatBytes() {
+        const parts = Array.from(arguments);
+        const total = parts.reduce(function (sum, part) {
+          return sum + part.length;
+        }, 0);
+        const output = new Uint8Array(total);
+        let offset = 0;
+        parts.forEach(function (part) {
+          output.set(part, offset);
+          offset += part.length;
+        });
+        return output;
+      }
+
+      function getDosDateTime(date) {
+        const time = (date.getHours() << 11) | (date.getMinutes() << 5) | Math.floor(date.getSeconds() / 2);
+        const dosDate = ((date.getFullYear() - 1980) << 9) | ((date.getMonth() + 1) << 5) | date.getDate();
+        return { time: time, date: dosDate };
+      }
+
+      function renderTags(tags) {
+        if (!tags || !tags.length) return "<span class=\"muted\">-</span>";
+        return tags.map(function (tag) {
+          return "<span class=\"tag\">" + escapeHtml(tag) + "</span>";
+        }).join(" ");
+      }
+
+      function renderStatus(status) {
+        const className = status === "จ่ายแล้ว" || status === "รับแล้ว" ? "status-paid" : "status-unpaid";
+        return "<span class=\"status-pill " + className + "\">" + escapeHtml(status || "-") + "</span>";
+      }
+
+      function fillSelect(select, options, placeholder, includeAll) {
+        select.innerHTML = (includeAll ? "<option value=\"\">" + escapeHtml(placeholder || "ทั้งหมด") + "</option>" : "") +
+          options.map(function (option) {
+            return "<option value=\"" + escapeHtml(option) + "\">" + escapeHtml(option) + "</option>";
+          }).join("");
+      }
+
+      function preserveSelect(select, options, placeholder) {
+        const current = select.value;
+        fillSelect(select, options, placeholder, true);
+        if (options.includes(current)) select.value = current;
+      }
+
+      function applyTheme(theme) {
+        const isDark = theme === "dark";
+        document.body.classList.toggle("dark", isDark);
+        els.themeToggle.textContent = isDark ? "โหมดสว่าง" : "โหมดมืด";
+        saveSettings({ ...loadSettings(), theme: isDark ? "dark" : "light" });
+        setTimeout(drawDashboardCharts, 0);
+      }
+
+      function toggleTheme() {
+        applyTheme(document.body.classList.contains("dark") ? "light" : "dark");
+      }
+
+      function createId() {
+        if (window.crypto && typeof window.crypto.randomUUID === "function") {
+          return window.crypto.randomUUID();
+        }
+        return "txn_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 10);
+      }
+
+      function createUniqueId() {
+        let id = createId();
+        const ids = new Set(records.map(function (record) {
+          return record.id;
+        }));
+        while (ids.has(id)) id = createId();
+        return id;
+      }
+
+      function dedupeRecords(items) {
+        const map = new Map();
+        items.forEach(function (item) {
+          if (!item) return;
+          if (!map.has(item.id)) map.set(item.id, item);
+        });
+        return Array.from(map.values());
+      }
+
+      function parseTagText(text) {
+        return unique(String(text || "").split(",").map(cleanText).filter(Boolean));
+      }
+
+      function cleanText(value) {
+        return String(value === undefined || value === null ? "" : value).trim();
+      }
+
+      function unique(items) {
+        return Array.from(new Set(items));
+      }
+
+      function roundMoney(value) {
+        return Math.round(Number(value) * 100) / 100;
+      }
+
+      function parseLocalDate(value) {
+        const parts = String(value).split("-").map(Number);
+        return new Date(parts[0], parts[1] - 1, parts[2]);
+      }
+
+      function todayISO() {
+        const date = new Date();
+        return date.getFullYear() + "-" + pad(date.getMonth() + 1) + "-" + pad(date.getDate());
+      }
+
+      function pad(value) {
+        return String(value).padStart(2, "0");
+      }
+
+      function formatMoney(value) {
+        return moneyFormatter.format(roundMoney(value || 0));
+      }
+
+      function shortMoney(value) {
+        const amount = Number(value) || 0;
+        if (amount >= 1000000) return numberFormatter.format(amount / 1000000) + "M";
+        if (amount >= 1000) return numberFormatter.format(amount / 1000) + "K";
+        return numberFormatter.format(amount);
+      }
+
+      function formatDate(dateString) {
+        try {
+          return parseLocalDate(dateString).toLocaleDateString("th-TH", {
+            year: "numeric",
+            month: "short",
+            day: "numeric"
+          });
+        } catch (error) {
+          return dateString;
+        }
+      }
+
+      function getPeriodKey(date, type) {
+        if (type === "year") return date.slice(0, 4);
+        if (type === "month") return date.slice(0, 7);
+        return date;
+      }
+
+      function formatPeriodKey(key, type) {
+        if (type === "day") return formatDate(key);
+        if (type === "month") {
+          const parts = key.split("-");
+          return new Date(Number(parts[0]), Number(parts[1]) - 1, 1).toLocaleDateString("th-TH", {
+            year: "numeric",
+            month: "long"
+          });
+        }
+        return key;
+      }
+
+      function columnName(index) {
+        let name = "";
+        let value = index + 1;
+        while (value > 0) {
+          const modulo = (value - 1) % 26;
+          name = String.fromCharCode(65 + modulo) + name;
+          value = Math.floor((value - modulo) / 26);
+        }
+        return name;
+      }
+
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, function (char) {
+          return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            "\"": "&quot;",
+            "'": "&#039;"
+          }[char];
+        });
+      }
+
+      function escapeXml(value) {
+        return String(value).replace(/[<>&"']/g, function (char) {
+          return {
+            "<": "&lt;",
+            ">": "&gt;",
+            "&": "&amp;",
+            "\"": "&quot;",
+            "'": "&apos;"
+          }[char];
+        });
+      }
+
+      function debounce(fn, delay) {
+        let timer = null;
+        return function () {
+          const args = arguments;
+          clearTimeout(timer);
+          timer = setTimeout(function () {
+            fn.apply(null, args);
+          }, delay);
+        };
+      }
+
+      function downloadBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(function () {
+          URL.revokeObjectURL(url);
+        }, 1000);
+      }
+
+      function showToast(message, type) {
+        clearTimeout(toastTimer);
+        els.toast.textContent = message;
+        els.toast.className = "toast show " + (type || "");
+        toastTimer = setTimeout(function () {
+          els.toast.className = "toast";
+        }, 2800);
+      }
+    }());
+  </script>
+</body>
+</html>
